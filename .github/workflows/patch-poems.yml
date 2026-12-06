@@ -1,0 +1,49 @@
+name: Repair ShahCard classical poems
+on:
+  push:
+    branches: [shahcard]
+    paths:
+      - .github/workflows/patch-poems.yml
+permissions:
+  contents: write
+jobs:
+  patch-poems:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shahcard
+          fetch-depth: 0
+      - name: Replace fabricated poems with Ganjoor-only pool
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("app-v83-19.html")
+          s = p.read_text(encoding="utf-8")
+          marker = '<script id="game-poem-rotation">'
+          start = s.find(marker)
+          if start < 0:
+              raise SystemExit("game-poem-rotation script not found")
+          a = s.find("  var poems = [", start)
+          b = s.find("  var CACHE_KEY", a)
+          if a < 0 or b < 0:
+              raise SystemExit("poem seed boundaries not found")
+          s = s[:a] + "  var poems = [];\\n" + s[b:]
+          s, n1 = re.subn(
+              r'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v1";',
+              'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v2";', s, count=1)
+          s, n2 = re.subn(
+              r'if\(collected\.length\)\{\\n      poems=shuffle\(collected\)\.slice\(0,1000\);',
+              'if(collected.length>=1000){\\n      poems=shuffle(collected).slice(0,1000);', s, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit(f"expected patch anchors missing: cache={n1}, guard={n2}")
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit patched game
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-v83-19.html
+          git diff --cached --quiet || git commit -m "Remove fabricated poems and require 1000 Ganjoor couplets"
+          git push origin HEAD:shahcard
