@@ -33,11 +33,12 @@ jobs:
           s, n1 = re.subn(
               r'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v1";',
               'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v2";', s, count=1)
-          s, n2 = re.subn(
-              r'if\(collected\.length\)\{\\n      poems=shuffle\(collected\)\.slice\(0,1000\);',
-              'if(collected.length>=1000){\\n      poems=shuffle(collected).slice(0,1000);', s, count=1)
-          if n1 != 1 or n2 != 1:
-              raise SystemExit(f"expected patch anchors missing: cache={n1}, guard={n2}")
+          old_guard = "if(collected.length){"
+          if old_guard not in s:
+              raise SystemExit("completion guard not found")
+          s = s.replace(old_guard, "if(collected.length>=1000){", 1)
+          if n1 != 1:
+              raise SystemExit(f"cache key not found: {n1}")
           p.write_text(s, encoding="utf-8")
           PY
       - name: Commit patched game
