@@ -76,7 +76,7 @@ function extractCouplets(data, author) {
       verse.coupletIndex
     ].join(":");
     if (!pairs.has(section)) pairs.set(section, { order: Number(verse.vOrder) || 0 });
-    const text = String(verse.text || "").replace(/\\s+/g, " ").trim();
+    const text = String(verse.text || "").replace(/\s+/g, " ").trim();
     if (text.length < 3) continue;
     const pair = pairs.get(section);
     if (position === 0) pair.first = text;
@@ -131,7 +131,7 @@ const unique = [];
 const seen = new Set();
 for (const batch of batches) {
   for (const couplet of batch) {
-    const key = couplet.lines.map((line) => line.normalize("NFC").replace(/\\s+/g, " ").trim()).join("|");
+    const key = couplet.lines.map((line) => line.normalize("NFC").replace(/\s+/g, " ").trim()).join("|");
     if (!seen.has(key)) {
       seen.add(key);
       unique.push(couplet);
@@ -196,7 +196,7 @@ const replacement = [
   '</script>'
 ].join("\n");
 
-const pattern = /<script id="game-poem-rotation">[\\s\\S]*?<\\/script>/;
+const pattern = /<script id="game-poem-rotation">[\s\S]*?<\/script>/;
 if (!pattern.test(html)) throw new Error("game-poem-rotation block was not found in app-v83-19.html");
 await writeFile("app-v83-19.html", html.replace(pattern, replacement), "utf8");
 
