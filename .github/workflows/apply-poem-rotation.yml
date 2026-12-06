@@ -1,0 +1,49 @@
+name: Apply Ganjoor poem rotation patch
+on:
+  push:
+    branches:
+      - shahcard
+    paths:
+      - .github/scripts/poem-rotation-block.html
+      - .github/workflows/apply-poem-rotation.yml
+permissions:
+  contents: write
+jobs:
+  patch-poem-loader:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out shahcard branch
+        uses: actions/checkout@v4
+        with:
+          ref: shahcard
+          fetch-depth: 0
+      - name: Replace poem rotation block
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          target = Path("app-v83-19.html")
+          source = Path(".github/scripts/poem-rotation-block.html")
+          html = target.read_text(encoding="utf-8")
+          block = source.read_text(encoding="utf-8").strip()
+          marker = '<script id="game-poem-rotation">'
+          start = html.find(marker)
+          if start < 0:
+              raise SystemExit("Poem rotation block not found")
+          end = html.find("</script>", start)
+          if end < 0:
+              raise SystemExit("Poem rotation closing tag not found")
+          html = html[:start] + block + html[end + len("</script>"):]
+          target.write_text(html, encoding="utf-8")
+          PY
+      - name: Commit patched game file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-v83-19.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Fix verified 1000-couplet classical Ganjoor rotation"
+          git push origin HEAD:shahcard
