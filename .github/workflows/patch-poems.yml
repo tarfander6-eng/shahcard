@@ -26,19 +26,20 @@ jobs:
           if start < 0:
               raise SystemExit("game-poem-rotation script not found")
           a = s.find("  var poems = [", start)
-          b = s.find("  var CACHE_KEY", a)
-          if a < 0 or b < 0:
-              raise SystemExit("poem seed boundaries not found")
-          s = s[:a] + "  var poems = [];" + chr(10) + s[b:]
-          s, n1 = re.subn(
-              r'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v1";',
-              'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v2";', s, count=1)
-          old_guard = "if(collected.length){"
-          if old_guard not in s:
+          b = s.find("  var CACHE_KEY", start)
+          if a >= 0 and b > a:
+              s = s[:a] + "  var poems = [];" + chr(10) + s[b:]
+          else:
+              # Repair a prior version that accidentally wrote the two literal characters \\ and n.
+              s = re.sub(r'  var poems = \\[\\];\\\\n(?=  var CACHE_KEY)', "  var poems = [];" + chr(10), s, count=1)
+          s = re.sub(r'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v[0-9]+";',
+                     'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v2";', s, count=1)
+          if 'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v2";' not in s:
+              raise SystemExit("cache key not found")
+          if "if(collected.length){" in s:
+              s = s.replace("if(collected.length){", "if(collected.length>=1000){", 1)
+          elif "if(collected.length>=1000){" not in s:
               raise SystemExit("completion guard not found")
-          s = s.replace(old_guard, "if(collected.length>=1000){", 1)
-          if n1 != 1:
-              raise SystemExit(f"cache key not found: {n1}")
           p.write_text(s, encoding="utf-8")
           PY
       - name: Commit patched game
@@ -46,5 +47,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app-v83-19.html
-          git diff --cached --quiet || git commit -m "Remove fabricated poems and require 1000 Ganjoor couplets"
+          git diff --cached --quiet || git commit -m "Fix Ganjoor poem pool initialization"
           git push origin HEAD:shahcard
