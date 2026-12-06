@@ -1,0 +1,34 @@
+name: Build classical Persian poetry corpus
+
+on:
+  push:
+    branches:
+      - shahcard
+    paths:
+      - scripts/build-classical-poetry.mjs
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout shahcard branch
+        uses: actions/checkout@v4
+        with:
+          ref: shahcard
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and install 1000 sourced couplets
+        run: node scripts/build-classical-poetry.mjs
+      - name: Commit generated corpus and game update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-v83-19.html poetry-classics.json
+          git commit -m "Add 1000 classical Persian couplets from Ganjoor"
+          git push origin HEAD:shahcard
