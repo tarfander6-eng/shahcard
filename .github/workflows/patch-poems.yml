@@ -29,7 +29,7 @@ jobs:
           b = s.find("  var CACHE_KEY", a)
           if a < 0 or b < 0:
               raise SystemExit("poem seed boundaries not found")
-          s = s[:a] + "  var poems = [];\\n" + s[b:]
+          s = s[:a] + "  var poems = [];" + chr(10) + s[b:]
           s, n1 = re.subn(
               r'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v1";',
               'var CACHE_KEY = "shahcard_ganjoor_classics_1000_v2";', s, count=1)
