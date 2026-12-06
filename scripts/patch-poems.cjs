@@ -11,7 +11,7 @@ const a = old.indexOf("  var poems = [");
 const b = old.indexOf("  ];", a);
 if (a < 0 || b < 0) throw new Error("existing fallback poem array not found");
 const fallback = old.slice(a, b + 4);
-const loader = String.raw\`
+const loader = String.raw`
   var CACHE_KEY = "shahcard_ganjoor_classics_1000_v1";
   var CDN = "https://cdn.jsdelivr.net/gh/ganjoor/ganjoor-data@main/";
   var RAW = "https://raw.githubusercontent.com/ganjoor/ganjoor-data/main/";
@@ -145,7 +145,7 @@ const loader = String.raw\`
   }
   buildClassicsPool().catch(function(){});
   window.ShahCardClassicalPoems={count:function(){return poems.length;},source:"Ganjoor",refresh:showNextPoem};
-\`;
-const replacement = '<script id="game-poem-rotation">\\n(function () {\\n' + fallback + '\\n' + loader + '\\n})();\\n</script>';
+`;
+const replacement = '<script id="game-poem-rotation">\n(function () {\n' + fallback + '\n' + loader + '\n})();\n</script>';
 fs.writeFileSync(file, html.slice(0, start) + replacement + html.slice(end), "utf8");
 console.log("Patched", file, "with Ganjoor loader; fallback entries:", (fallback.match(/author:/g)||[]).length);
