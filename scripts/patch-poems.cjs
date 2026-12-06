@@ -44,7 +44,7 @@ const loader = String.raw\`
     throw lastError||new Error("Ganjoor fetch failed");
   }
   function poemPath(fullUrl) {
-    return "poets/"+String(fullUrl||"").replace(/^\\/+ /,"").replace(/^\\/+ /,"")+".json";
+    return "poets/"+String(fullUrl||"").split("/").filter(Boolean).join("/")+".json";
   }
   function coupletsFrom(data, author) {
     var byIndex=Object.create(null), result=[];
@@ -69,7 +69,7 @@ const loader = String.raw\`
     if(group.children && Array.isArray(cat.ChildCats)) {
       var kids=shuffle(cat.ChildCats.slice()).slice(0,14);
       var childCats=await Promise.all(kids.map(function(k){
-        var p=String(k.FullUrl||"").replace(/^\\/+ /,"");
+        var p=String(k.FullUrl||"").split("/").filter(Boolean).join("/");
         return getJson("poets/"+p+"/_cat.json").catch(function(){return null;});
       }));
       childCats.forEach(function(c){if(c&&Array.isArray(c.Poems))list=list.concat(c.Poems);});
